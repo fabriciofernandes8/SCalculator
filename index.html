@@ -1,0 +1,457 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCalculator</title>
+    <!-- Load Tailwind CSS for responsive utility layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font 'Inter' for crisp, exact technical legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Embedded Technical & Structural Styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f5f7;
+            color: #1e293b;
+        }
+
+
+        /* Exact Neutral Gray Boxes (Inputs & Result Display) */
+        .calc-neutral-box {
+            background-color: #d1d5db;
+            border: 2.5px solid #334155;
+            border-radius: 0.75rem;
+            color: #0f172a;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+
+
+        .calc-neutral-box:focus {
+            outline: none;
+            background-color: #e5e7eb;
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
+        }
+
+
+        /* Remove default spin buttons on numeric inputs for clean architectural appearance */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+
+        /* Exact Teal / Turquoise Operator & Equals Buttons */
+        .calc-teal-btn {
+            background-color: #20b2aa; /* Classic Turquoise/Teal matching diagram */
+            border: 2.5px solid #263238;
+            border-radius: 0.75rem;
+            color: #ffffff;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+
+        .calc-teal-btn:hover {
+            background-color: #199a93;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 10px -1px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+
+        .calc-teal-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+        }
+
+
+        /* Active Operator Highlight State */
+        .calc-teal-btn.active-op {
+            background-color: #0f766e;
+            border-color: #042f2e;
+            box-shadow: 0 0 0 4px rgba(32, 178, 170, 0.45), inset 0 2px 5px rgba(0, 0, 0, 0.25);
+            transform: scale(0.98);
+        }
+
+
+        /* Downward Directional Arrow Styling */
+        .diagram-arrow {
+            stroke: #1e293b;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+
+
+    <!-- Main Calculator Structural Container -->
+    <main class="w-full max-w-sm bg-white p-6 sm:p-8 rounded-2xl shadow-xl border border-slate-200">
+        
+        <!-- Subtle Brand & Title Header -->
+        <header class="text-center mb-6 border-b border-slate-100 pb-3">
+            <h1 class="text-xs font-bold uppercase tracking-widest text-slate-400">Bocó Carlos C. Software Inc. 🤣🤡</h1>
+            <p class="text-lg font-extrabold text-slate-800 tracking-tight">SCalculator</p>
+        </header>
+
+
+        <!-- Exact 2-Column Layout Reproducing Hand-Drawn Diagram -->
+        <div class="grid grid-cols-2 gap-x-4 sm:gap-x-5 gap-y-3.5 items-center">
+            
+            <!-- HEADER ROW: Label 'nº 1' with Downward Arrow (Left) & Label 'nº 2' with Downward Arrow (Right) -->
+            <div class="flex flex-col items-center justify-end">
+                <label for="num1" class="text-xl sm:text-2xl font-bold text-slate-800 border-b-2 border-slate-800 px-3 pb-0.5 leading-none">
+                    nº 1
+                </label>
+                <svg class="w-6 h-6 mt-1 diagram-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="12" y1="3" x2="12" y2="20"></line>
+                    <polyline points="6 14 12 20 18 14"></polyline>
+                </svg>
+            </div>
+
+
+            <div class="flex flex-col items-center justify-end">
+                <label for="num2" class="text-xl sm:text-2xl font-bold text-slate-800 border-b-2 border-slate-800 px-3 pb-0.5 leading-none">
+                    nº 2
+                </label>
+                <svg class="w-6 h-6 mt-1 diagram-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="12" y1="3" x2="12" y2="20"></line>
+                    <polyline points="6 14 12 20 18 14"></polyline>
+                </svg>
+            </div>
+
+
+            <!-- ROW 1: Two Neutral Light-Gray Input Boxes -->
+            <div>
+                <input 
+                    type="number" 
+                    id="num1" 
+                    step="any" 
+                    placeholder="0"
+                    aria-label="Number 1"
+                    class="calc-neutral-box w-full h-20 sm:h-24 text-center text-2xl sm:text-3xl font-bold px-2"
+                >
+            </div>
+
+
+            <div>
+                <input 
+                    type="number" 
+                    id="num2" 
+                    step="any" 
+                    placeholder="0"
+                    aria-label="Number 2"
+                    class="calc-neutral-box w-full h-20 sm:h-24 text-center text-2xl sm:text-3xl font-bold px-2"
+                >
+            </div>
+
+
+            <!-- ROW 2: Addition (+) on Left, Subtraction (-) on Right -->
+            <button 
+                type="button" 
+                id="btn-add" 
+                data-op="+" 
+                aria-label="Addition"
+                class="calc-teal-btn w-full h-20 sm:h-24 flex items-center justify-center text-4xl sm:text-5xl font-extrabold"
+            >
+                +
+            </button>
+
+
+            <button 
+                type="button" 
+                id="btn-sub" 
+                data-op="-" 
+                aria-label="Subtraction"
+                class="calc-teal-btn w-full h-20 sm:h-24 flex items-center justify-center text-4xl sm:text-5xl font-extrabold"
+            >
+                −
+            </button>
+
+
+            <!-- ROW 3: Multiplication (×) on Left, Division (÷) on Right -->
+            <button 
+                type="button" 
+                id="btn-mul" 
+                data-op="*" 
+                aria-label="Multiplication"
+                class="calc-teal-btn w-full h-20 sm:h-24 flex items-center justify-center text-4xl sm:text-5xl font-extrabold"
+            >
+                ×
+            </button>
+
+
+            <button 
+                type="button" 
+                id="btn-div" 
+                data-op="/" 
+                aria-label="Division"
+                class="calc-teal-btn w-full h-20 sm:h-24 flex items-center justify-center text-4xl sm:text-5xl font-extrabold"
+            >
+                ÷
+            </button>
+
+
+            <!-- ROW 4: Equals (=) on Left, Neutral Light-Gray Result Box on Right -->
+            <button 
+                type="button" 
+                id="btn-eq" 
+                aria-label="Equals"
+                class="calc-teal-btn w-full h-20 sm:h-24 flex items-center justify-center text-4xl sm:text-5xl font-extrabold"
+            >
+                =
+            </button>
+
+
+            <div 
+                id="result-box" 
+                role="status" 
+                aria-live="polite"
+                class="calc-neutral-box w-full h-20 sm:h-24 flex items-center justify-center text-center text-xl sm:text-2xl font-extrabold px-2 overflow-hidden break-all"
+            >
+                —
+            </div>
+
+
+            <!-- FOOTER ROW: Empty Left Spacer, Downward Arrow + 'Result' Label under Right Box -->
+            <div></div>
+
+
+            <div class="flex flex-col items-center justify-start">
+                <svg class="w-6 h-6 mb-1 diagram-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="12" y1="3" x2="12" y2="20"></line>
+                    <polyline points="6 14 12 20 18 14"></polyline>
+                </svg>
+                <span class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight leading-none">
+                    Result
+                </span>
+            </div>
+
+
+        </div>
+
+
+        <!-- Inline Status / Validation Message Box (Replaces any browser alert) -->
+        <div id="status-message" class="mt-5 text-center text-xs font-semibold text-slate-500 min-h-[1.25rem] transition-colors">
+            Enter nº 1 and nº 2, select an operator, then press =
+        </div>
+
+
+    </main>
+
+
+    <!-- Embedded JavaScript Calculator Engine -->
+    <script>
+        (function () {
+            'use strict';
+
+
+            // DOM Element References
+            const inputNum1 = document.getElementById('num1');
+            const inputNum2 = document.getElementById('num2');
+            const operatorButtons = document.querySelectorAll('[data-op]');
+            const equalsButton = document.getElementById('btn-eq');
+            const resultBox = document.getElementById('result-box');
+            const statusMessage = document.getElementById('status-message');
+
+
+            // Application State
+            let selectedOperator = null;
+
+
+            /**
+             * Updates the inline feedback banner cleanly without popups.
+             * @param {string} text - Message to display
+             * @param {boolean} isError - Whether to style as an error
+             */
+            function setStatus(text, isError = false) {
+                statusMessage.textContent = text;
+                if (isError) {
+                    statusMessage.classList.remove('text-slate-500', 'text-teal-700');
+                    statusMessage.classList.add('text-red-600');
+                } else {
+                    statusMessage.classList.remove('text-red-600');
+                    statusMessage.classList.add('text-teal-700');
+                }
+            }
+
+
+            /**
+             * Sets the active arithmetic operation and highlights its button.
+             * @param {string} op - Operator symbol ('+', '-', '*', '/')
+             */
+            function selectOperation(op) {
+                selectedOperator = op;
+
+
+                // Update visual active state across all 4 operation buttons
+                operatorButtons.forEach((btn) => {
+                    if (btn.getAttribute('data-op') === op) {
+                        btn.classList.add('active-op');
+                        btn.setAttribute('aria-pressed', 'true');
+                    } else {
+                        btn.classList.remove('active-op');
+                        btn.setAttribute('aria-pressed', 'false');
+                    }
+                });
+
+
+                const opLabels = {
+                    '+': 'Addition (+)',
+                    '-': 'Subtraction (−)',
+                    '*': 'Multiplication (×)',
+                    '/': 'Division (÷)'
+                };
+                setStatus(`Selected: ${opLabels[op]}. Press = to calculate.`);
+            }
+
+
+            /**
+             * Formats numeric results cleanly to prevent floating-point artifacts.
+             * @param {number} value - Raw calculated number
+             * @returns {string} Formatted result string
+             */
+            function formatNumber(value) {
+                if (!Number.isFinite(value)) {
+                    return 'Error';
+                }
+                // Round to 10 decimal places to avoid IEEE 754 precision artifacts (e.g., 0.1 + 0.2)
+                const rounded = Math.round((value + Number.EPSILON) * 1e10) / 1e10;
+                return rounded.toString();
+            }
+
+
+            /**
+             * Executes the calculation when the '=' button is triggered.
+             */
+            function calculateResult() {
+                try {
+                    const raw1 = inputNum1.value.trim();
+                    const raw2 = inputNum2.value.trim();
+
+
+                    // Validate numeric inputs
+                    if (raw1 === '' || raw2 === '') {
+                        resultBox.textContent = '—';
+                        resultBox.classList.add('text-red-600');
+                        setStatus('Please enter valid numbers in both nº 1 and nº 2.', true);
+                        return;
+                    }
+
+
+                    const n1 = parseFloat(raw1);
+                    const n2 = parseFloat(raw2);
+
+
+                    if (Number.isNaN(n1) || Number.isNaN(n2)) {
+                        resultBox.textContent = 'Invalid';
+                        resultBox.classList.add('text-red-600');
+                        setStatus('Invalid numeric input detected.', true);
+                        return;
+                    }
+
+
+                    // Validate operator selection
+                    if (!selectedOperator) {
+                        resultBox.textContent = '—';
+                        setStatus('Please select an operation (+, −, ×, ÷) first.', true);
+                        return;
+                    }
+
+
+                    let computedValue;
+
+
+                    switch (selectedOperator) {
+                        case '+':
+                            computedValue = n1 + n2;
+                            break;
+                        case '-':
+                            computedValue = n1 - n2;
+                            break;
+                        case '*':
+                            computedValue = n1 * n2;
+                            break;
+                        case '/':
+                            // Clean handling for division by zero
+                            if (n2 === 0) {
+                                resultBox.textContent = 'Undefined';
+                                resultBox.classList.add('text-red-600');
+                                setStatus('Division by zero is undefined.', true);
+                                return;
+                            }
+                            computedValue = n1 / n2;
+                            break;
+                        default:
+                            setStatus('Unsupported operation.', true);
+                            return;
+                    }
+
+
+                    // Display valid result
+                    resultBox.classList.remove('text-red-600');
+                    const formatted = formatNumber(computedValue);
+                    resultBox.textContent = formatted;
+
+
+                    // Dynamically adjust font size for very long results
+                    if (formatted.length > 10) {
+                        resultBox.classList.remove('text-xl', 'sm:text-2xl');
+                        resultBox.classList.add('text-base', 'sm:text-lg');
+                    } else {
+                        resultBox.classList.remove('text-base', 'sm:text-lg');
+                        resultBox.classList.add('text-xl', 'sm:text-2xl');
+                    }
+
+
+                    const displaySymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+                    setStatus(`${n1} ${displaySymbols[selectedOperator]} ${n2} = ${formatted}`, false);
+
+
+                } catch (err) {
+                    resultBox.textContent = 'Error';
+                    resultBox.classList.add('text-red-600');
+                    setStatus('An unexpected calculation error occurred.', true);
+                }
+            }
+
+
+            // Attach Event Listeners to Operator Buttons
+            operatorButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const op = btn.getAttribute('data-op');
+                    selectOperation(op);
+                });
+            });
+
+
+            // Attach Event Listener to Equals Button
+            equalsButton.addEventListener('click', calculateResult);
+
+
+            // Allow pressing 'Enter' inside either input field to compute the result
+            [inputNum1, inputNum2].forEach((input) => {
+                input.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        calculateResult();
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
